@@ -21,12 +21,9 @@ package com.puppycrawl.tools.checkstyle.filters;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.LineNumberReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -92,21 +89,24 @@ abstract class AbstractPatchFilterEvaluationTest extends AbstractModuleTestSuppo
 
     private void assertResults(String configPath, String path, int errorCounter,
                                ByteArrayOutputStream stream) throws IOException {
-        try (ByteArrayInputStream inputStream = new ByteArrayInputStream(stream.toByteArray());
-             LineNumberReader lnr = new LineNumberReader(
-                     new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
-            final String expectedFile = configPath.replaceFirst(CONTEXT_CONFIG_PATTERN,
-                    "expected.txt");
-            final Path expectedFilePath = Paths.get(getPath(expectedFile));
-            final List<String> expected = Files.readAllLines(expectedFilePath);
-            final List<String> actuals = lnr.lines().toList();
+        final String expectedFile = configPath.replaceFirst(CONTEXT_CONFIG_PATTERN,
+                "expected.txt");
+        final Path expectedFilePath = Paths.get(getPath(expectedFile));
+        final List<String> expected = Files.readAllLines(expectedFilePath);
+        final List<String> actuals = stream.toString(StandardCharsets.UTF_8).lines().toList();
 
-            for (int index = 0; index < expected.size(); index++) {
-                final String expectedResult = path + File.separator + expected.get(index);
-                assertEquals(expectedResult, actuals.get(index),
-                        "error message " + index + ". Expected file: " + expectedFilePath);
-            }
-            assertEquals(expected.size(), errorCounter, "unexpected output: " + lnr.readLine());
+        for (int index = 0; index < expected.size(); index++) {
+            final String expectedResult = path + File.separator + expected.get(index);
+            assertEquals(expectedResult, actuals.get(index),
+                    "error message " + index + ". Expected file: " + expectedFilePath);
         }
+        final String extraLine;
+        if (actuals.size() > expected.size()) {
+            extraLine = actuals.get(expected.size());
+        }
+        else {
+            extraLine = null;
+        }
+        assertEquals(expected.size(), errorCounter, "unexpected output: " + extraLine);
     }
 }
