@@ -47,6 +47,11 @@ public class SuppressionPatchFilterTest extends AbstractPatchFilterEvaluationTes
     }
 
     @Test
+    public void testNeverSuppressedUniquePropertiesPatchedLine() throws Exception {
+        testByConfig("neversuppressedchecks/UniqueProperties/patchedline/defaultContextConfig.xml");
+    }
+
+    @Test
     public void testDefaultStrategy() throws Exception {
         testByConfig("DefaultStrategy/defaultContextConfig.xml");
     }

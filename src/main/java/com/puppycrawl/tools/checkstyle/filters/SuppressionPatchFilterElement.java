@@ -225,7 +225,7 @@ public final class SuppressionPatchFilterElement implements Filter {
             result = isLineMatching(event);
             if (!result) {
                 final String checkShortName = getCheckShortName(event)
-                        .replaceAll(CHECK_SUFFIX, "");
+                        .replace(CHECK_SUFFIX, "");
                 if (UNIQUE_PROPERTIES_CHECK.equals(checkShortName)
                         && strategy != Strategy.NEWLINE) {
                     result = isUniquePropertiesViolationCausedByPatch(event);
@@ -255,24 +255,36 @@ public final class SuppressionPatchFilterElement implements Filter {
         if (message != null) {
             final Matcher matcher = UNIQUE_PROPERTIES_KEY_PATTERN.matcher(message);
             if (matcher.find()) {
-                final String key = matcher.group(1);
-                try {
-                    final List<String> lines = Files.readAllLines(
-                            Paths.get(event.getFileName()), StandardCharsets.UTF_8);
-                    for (int index = 0; index < lines.size(); index++) {
-                        final String line = lines.get(index).trim();
-                        if (line.startsWith(key + "=") || line.startsWith(key + " =")) {
-                            if (lineMatching(index + 1)) {
-                                result = true;
-                                break;
-                            }
-                        }
-                    }
-                }
-                catch (IOException ioException) {
-                    result = false;
+                result = isPropertyChanged(event.getFileName(), matcher.group(1));
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Checks whether the patch touches an occurrence of the given property.
+     *
+     * @param path path to the properties file
+     * @param key property key
+     * @return true if the key occurs on a changed line
+     */
+    private boolean isPropertyChanged(String path, String key) {
+        boolean result = false;
+        try {
+            final List<String> lines = Files.readAllLines(Paths.get(path), StandardCharsets.UTF_8);
+            final String prefix = key + "=";
+            final String spacedPrefix = key + " =";
+            for (int index = 0; index < lines.size(); index++) {
+                final String line = lines.get(index).trim();
+                if ((line.startsWith(prefix) || line.startsWith(spacedPrefix))
+                        && lineMatching(index + 1)) {
+                    result = true;
+                    break;
                 }
             }
+        }
+        catch (IOException ioException) {
+            result = false;
         }
         return result;
     }
@@ -316,7 +328,7 @@ public final class SuppressionPatchFilterElement implements Filter {
     private static boolean containsShortName(Set<String> checkNameSet,
                                       AuditEvent event) {
         final String checkShortName = getCheckShortName(event);
-        final String shortName = checkShortName.replaceAll(CHECK_SUFFIX, "");
+        final String shortName = checkShortName.replace(CHECK_SUFFIX, "");
         return checkNameSet.contains(checkShortName)
                 || checkNameSet.contains(shortName);
 

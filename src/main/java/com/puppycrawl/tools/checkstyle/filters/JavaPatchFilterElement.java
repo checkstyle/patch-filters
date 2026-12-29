@@ -466,7 +466,7 @@ public final class JavaPatchFilterElement implements TreeWalkerFilter {
      * @return the short check name
      */
     private static String getCheckShortName(TreeWalkerAuditEvent event) {
-        return getCheckName(event).replaceAll("Check", "");
+        return getCheckName(event).replace("Check", "");
     }
 
     /**
