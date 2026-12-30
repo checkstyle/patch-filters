@@ -20,10 +20,9 @@
 package com.github.checkstyle.generatepatchfile;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.DateFormat;
@@ -33,15 +32,14 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import org.eclipse.jgit.api.Git;
-import org.eclipse.jgit.diff.DiffEntry;
+import org.eclipse.jgit.api.errors.GitAPIException;
 import org.eclipse.jgit.diff.DiffFormatter;
-import org.eclipse.jgit.lib.ObjectReader;
 import org.eclipse.jgit.lib.Repository;
 import org.eclipse.jgit.revwalk.RevCommit;
 import org.eclipse.jgit.storage.file.FileRepositoryBuilder;
-import org.eclipse.jgit.treewalk.CanonicalTreeParser;
 
 /**
  * To generate patch file through jgit.
@@ -58,9 +56,12 @@ public class GeneratePatchFile {
     private static final String PATCH_FILE_FORMAT = "%s-patch-%s-%s.txt";
 
     /**
-     * GIT.
+     * Git executable.
      */
     private static final String GIT = "git";
+
+    /** Logger for patch generation progress. */
+    private static final Logger LOGGER = Logger.getLogger(GeneratePatchFile.class.getName());
 
     /**
      * MOVE_PATCH_FILE_ERROR_MESSAGE.
@@ -76,7 +77,7 @@ public class GeneratePatchFile {
     /**
      * Git instance.
      */
-    private Git git;
+    private Git gitClient;
 
     /**
      * RepoPath of repository that will be checked by checkstyle.
@@ -142,7 +143,7 @@ public class GeneratePatchFile {
         try {
             this.repository = new FileRepositoryBuilder().setGitDir(gitDir)
                     .readEnvironment().findGitDir().build();
-            git = new Git(repository);
+            gitClient = new Git(repository);
         }
         catch (IOException exception) {
             exception.printStackTrace();
@@ -155,10 +156,12 @@ public class GeneratePatchFile {
      * To generate patch file through jgit.
      *
      * @param runPatchNum num of patch file between two commits
-     * @throws Exception exception
+     * @throws IOException if repository access or report generation fails
+     * @throws InterruptedException if a command is interrupted
      * @throws IllegalArgumentException runPatchNum should be greater than 1.
      */
-    public void generatePatch(int runPatchNum) throws Exception {
+    public void generatePatch(int runPatchNum)
+            throws IOException, InterruptedException {
         if (runPatchNum <= 1) {
             throw new IllegalArgumentException(
                     "runPatchNum should be greater than 1");
@@ -176,9 +179,11 @@ public class GeneratePatchFile {
      * To generate patch file through jgit.
      *
      * @param commits a set of commitIDs
-     * @throws Exception exception
+     * @throws IOException if repository access or report generation fails
+     * @throws InterruptedException if a command is interrupted
      */
-    public void generatePatch(Set<String> commits) throws Exception {
+    public void generatePatch(Set<String> commits)
+            throws IOException, InterruptedException {
         final List<RevCommit> revisions = getAllCommits();
         for (int revisionNumber = 0; revisionNumber < revisions.size() - 1;
                 ++revisionNumber) {
@@ -198,10 +203,11 @@ public class GeneratePatchFile {
      *
      * @param runPatchNum num of patch file between two commits
      * @param patchFormat choose git command to create patch format
-     * @throws Exception exception
+     * @throws IOException if repository access or report generation fails
+     * @throws InterruptedException if a command is interrupted
      */
     public void generatePatchWithGitCommand(int runPatchNum, String patchFormat)
-            throws Exception {
+            throws IOException, InterruptedException {
         final String headSha = getHeadSha();
         for (int patchNum = 1; patchNum < runPatchNum; patchNum++) {
             generateDiffPatchWithGitCommand(patchNum, patchFormat);
@@ -215,9 +221,10 @@ public class GeneratePatchFile {
      * Gets the SHA of the current HEAD commit.
      *
      * @return the HEAD commit SHA
-     * @throws Exception if git command fails
+     * @throws IOException if the HEAD file cannot be read or deleted
+     * @throws InterruptedException if git is interrupted
      */
-    private String getHeadSha() throws Exception {
+    private String getHeadSha() throws IOException, InterruptedException {
         runShellCommand("git rev-parse HEAD > HEAD_SHA");
         final Path path = new File(repoPath, "HEAD_SHA").toPath();
         final String headSha = Files.readAllLines(path).get(0);
@@ -229,19 +236,40 @@ public class GeneratePatchFile {
      * Retrieves all commits from the repository.
      *
      * @return list of all commits
-     * @throws Exception if git operation fails
+     * @throws IOException if HEAD or the commit log cannot be read
      */
-    private List<RevCommit> getAllCommits() throws Exception {
-        final Iterable<RevCommit> commits =
-                git.log().add(repository.resolve("HEAD")).call();
-        int count = 0;
+    private List<RevCommit> getAllCommits() throws IOException {
+        final Iterable<RevCommit> commits;
+        try {
+            commits = gitClient.log().add(repository.resolve("HEAD")).call();
+        }
+        catch (GitAPIException exception) {
+            throw new IOException("Cannot read the commit log", exception);
+        }
         final List<RevCommit> commitList = new ArrayList<>();
         for (RevCommit commit : commits) {
-            count++;
             commitList.add(commit);
         }
-        System.out.println("Commit num: " + count);
+        LOGGER.info(() -> "Commit num: " + commitList.size());
         return commitList;
+    }
+
+    /**
+     * Writes the changes between two commits and closes the patch before it is moved.
+     *
+     * @param repository source repository
+     * @param commitOld base commit
+     * @param commitNew target commit
+     * @param patchFile output path
+     * @throws IOException if the diff cannot be written
+     */
+    static void writePatch(Repository repository, RevCommit commitOld, RevCommit commitNew,
+                           Path patchFile) throws IOException {
+        try (OutputStream output = Files.newOutputStream(patchFile);
+                DiffFormatter formatter = new DiffFormatter(output)) {
+            formatter.setRepository(repository);
+            formatter.format(commitOld.getTree(), commitNew.getTree());
+        }
     }
 
     /**
@@ -249,12 +277,12 @@ public class GeneratePatchFile {
      *
      * @param commitOld the older commit
      * @param commitNew the newer commit
-     * @throws Exception if patch generation fails
-     * @throws IOException if patch file cannot be moved
+     * @throws InterruptedException if report generation is interrupted
+     * @throws IOException if repository access or report generation fails
      */
     private void generateTwoCommitDiffPatch(RevCommit commitOld,
                                             RevCommit commitNew)
-            throws Exception {
+            throws IOException, InterruptedException {
         final int commitNameLength = 7;
         final String subDirName = getSimpleRepoName() + "-"
                 + commitNew.getName().substring(0, commitNameLength);
@@ -262,21 +290,7 @@ public class GeneratePatchFile {
         final boolean succ = destDirFile.mkdirs();
         if (succ) {
             final File patchFile = new File(diffReportDirName, PATCH_TXT);
-            final PrintStream ps =
-                    new PrintStream(new FileOutputStream(patchFile));
-            final DiffFormatter diffFormatter = new DiffFormatter(ps);
-            diffFormatter.setRepository(git.getRepository());
-            final ObjectReader reader = git.getRepository().newObjectReader();
-            final CanonicalTreeParser oldTreeIter =
-                    new CanonicalTreeParser();
-            oldTreeIter.reset(reader, commitOld.getTree());
-            final CanonicalTreeParser newTreeIter =
-                    new CanonicalTreeParser();
-            newTreeIter.reset(reader, commitNew.getTree());
-            final List<DiffEntry> entries =
-                    diffFormatter.scan(oldTreeIter, newTreeIter);
-            diffFormatter.format(entries);
-            diffFormatter.close();
+            writePatch(repository, commitOld, commitNew, patchFile.toPath());
 
             checkout(commitNew.getName());
             final File reportDir = generate();
@@ -298,12 +312,12 @@ public class GeneratePatchFile {
      *
      * @param headNum the HEAD number
      * @param patchFormat the patch format (show, diff, or format)
-     * @throws Exception if patch generation fails
+     * @throws InterruptedException if a command is interrupted
      * @throws IllegalArgumentException if patchFormat is invalid
-     * @throws IOException if patch file cannot be moved
+     * @throws IOException if repository access or report generation fails
      */
     private void generateDiffPatchWithGitCommand(int headNum, String patchFormat)
-            throws Exception {
+            throws IOException, InterruptedException {
         if ("show".equals(patchFormat)) {
             runShellCommand("git show > show.patch");
         }
@@ -325,10 +339,8 @@ public class GeneratePatchFile {
         final boolean succ = destDirFile.mkdirs();
         if (succ) {
             final File patchFile = new File(diffReportDirName, PATCH_TXT);
-            if (fileList != null && fileList[0] != null) {
-                if (!(fileList[0].renameTo(patchFile))) {
-                    throw new IOException(MOVE_PATCH_FILE_ERROR_MESSAGE);
-                }
+            if (fileList == null || fileList.length == 0 || !fileList[0].renameTo(patchFile)) {
+                throw new IOException(MOVE_PATCH_FILE_ERROR_MESSAGE);
             }
             final File reportDir = generate();
             Utils.copyDir(reportDir, destDirFile);
@@ -337,7 +349,7 @@ public class GeneratePatchFile {
             final String patchFileName = String.format(PATCH_FILE_FORMAT,
                     getSimpleRepoName(),
                     HEAD + headNum, format.format(new Date()));
-            System.out.println(destDirFile.getAbsolutePath());
+            LOGGER.info(destDirFile::getAbsolutePath);
             if (!(patchFile.renameTo(new File(destDirFile.getAbsolutePath(),
                     patchFileName)))) {
                 throw new IOException(MOVE_PATCH_FILE_ERROR_MESSAGE);
@@ -349,10 +361,11 @@ public class GeneratePatchFile {
      * Runs a shell command in the repository directory.
      *
      * @param command the shell command to execute
-     * @throws Exception if command execution fails
+     * @throws IOException if the command cannot start
+     * @throws InterruptedException if the wait is interrupted
      * @throws IllegalStateException if command returns non-zero exit code
      */
-    private void runShellCommand(String command) throws Exception {
+    private void runShellCommand(String command) throws IOException, InterruptedException {
         final List<String> cmds = new ArrayList<>();
         cmds.add("sh");
         cmds.add("-c");
@@ -374,10 +387,9 @@ public class GeneratePatchFile {
      *
      * @param subDirName the subdirectory name
      * @return the created directory file
-     * @throws Exception if directory already exists or creation fails
      * @throws IOException if directory already exists
      */
-    private File createDestDirName(String subDirName) throws Exception {
+    private File createDestDirName(String subDirName) throws IOException {
         final File destDirFile = new File(diffReportDirName, subDirName);
         if (destDirFile.exists()) {
             throw new IOException("commit dir exists, please delete");
@@ -388,10 +400,11 @@ public class GeneratePatchFile {
     /**
      * Checks out HEAD~1 using git command.
      *
-     * @throws Exception if checkout fails
+     * @throws IOException if git cannot start
+     * @throws InterruptedException if the wait is interrupted
      * @throws IllegalStateException if git checkout command fails
      */
-    private void checkoutWithGitCommand() throws Exception {
+    private void checkoutWithGitCommand() throws IOException, InterruptedException {
         final Process process = new ProcessBuilder()
                 .directory(new File(repoPath))
                 .command(GIT, "checkout", "HEAD~1")
@@ -408,10 +421,15 @@ public class GeneratePatchFile {
      * Checks out a specific commit.
      *
      * @param commitName the commit name or SHA to checkout
-     * @throws Exception if checkout fails
+     * @throws IOException if checkout fails
      */
-    private void checkout(String commitName) throws Exception {
-        git.checkout().setName(commitName).call();
+    private void checkout(String commitName) throws IOException {
+        try {
+            gitClient.checkout().setName(commitName).call();
+        }
+        catch (GitAPIException exception) {
+            throw new IOException("Cannot check out " + commitName, exception);
+        }
     }
 
     /**
@@ -489,7 +507,7 @@ public class GeneratePatchFile {
             if (commitDirNameList != null) {
                 for (String commitDirName : commitDirNameList) {
                     final String repoCommitInfo = String.format(
-                            "<a href='%s/diff/%s/index.html'>%s-diff</a>\n",
+                            "<a href='%s/diff/%s/index.html'>%s-diff</a>%n",
                             commitDirName, simpleRepoName, commitDirName);
                     out.write(repoCommitInfo);
                     out.write(brLine);
@@ -498,7 +516,7 @@ public class GeneratePatchFile {
                     final String[] patchFileList = commitDir.list(
                             (dir, name) -> name.endsWith(".txt"));
                     final String patchFileInfo = String.format(
-                            "<a href='%s/%s'>%s-patch</a>\n",
+                            "<a href='%s/%s'>%s-patch</a>%n",
                             commitDirName, patchFileList[0], commitDirName);
                     out.write(patchFileInfo);
                     out.write(brLine);
