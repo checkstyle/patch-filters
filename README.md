@@ -266,75 +266,55 @@ Use three-dot diff to compare your branch with base branch from merge-base:
 
 Before running Maven in CI, make sure the base branch is fetched (for example `origin/master`).
 
-## Handling Unstaged and Uncommitted Changes
+### Maven example: include local changes and new files
 
-By default, patch generation using `git diff HEAD~1 HEAD` only includes
-changes that have been committed. Unstaged changes (modified files not
-yet added) and untracked files (new files never added to git) will NOT
-appear in the patch file. This means:
+To check the latest commit together with staged, unstaged and untracked Java
+sources, copy [GenerateWorkingTreePatch.java](examples/GenerateWorkingTreePatch.java)
+to `examples/` in your repository. Run it from the repository root with JDK 21
+and Git before Checkstyle. For example:
 
-- Violations on unstaged modified lines will be shown even though
-  the developer is actively working on them
-- Violations on new untracked files will be suppressed entirely
-  because the filter does not know these files exist
-
-###  1: Use git add --intent-to-add (Recommended)
-
-This registers new files with git without fully staging them.
-The files will appear in the diff but will NOT be included in
-`git commit` unless explicitly staged afterward.
-```bash
-# Register untracked files so diff can see them
-git add --intent-to-add .
-
-# Now generate patch including all working tree changes vs last commit
-git diff HEAD~0 > show.patch
+```sh
+java examples/GenerateWorkingTreePatch.java HEAD~1 ':(glob)src/**/*.java'
 ```
 
-This is safe because `--intent-to-add` does not stage file content.
-Running `git commit` afterward will not accidentally commit these files.
+Use `HEAD` instead of `HEAD~1` for local changes only. Pass additional Git
+pathspecs for other source roots. Git ignore rules apply to untracked files.
+Exclude any scratch or generated sources inside those roots with an additional
+pathspec such as `:(exclude,glob)src/generated/**`.
 
-### 2a: Append Unstaged Changes (Linux/Mac)
+For local Maven builds, replace the Git execution above with this plugin in
+the root POM. Point both filters to the same root `target/show.patch` and
+keep the patch local, as it contains the full text of new source files.
 
-For environments where choice 1 is not suitable, generate the base
-patch and then append unstaged changes separately:
-```bash
-# Step 1: Base patch from last commit
-git diff HEAD~1 HEAD > show.patch
-
-# Step 2: Append unstaged changes to tracked files  
-git diff >> show.patch
-
-# Step 3: Append new untracked files
-git ls-files -o --exclude-standard -x show.patch \
-    | xargs -I {} git diff /dev/null {} >> show.patch
+```xml
+<plugin>
+    <groupId>org.codehaus.mojo</groupId>
+    <artifactId>exec-maven-plugin</artifactId>
+    <version>3.6.3</version>
+    <inherited>false</inherited>
+    <executions>
+        <execution>
+            <id>create-git-patch-file</id>
+            <phase>initialize</phase>
+            <goals>
+                <goal>exec</goal>
+            </goals>
+            <configuration>
+                <executable>java</executable>
+                <arguments>
+                    <argument>examples/GenerateWorkingTreePatch.java</argument>
+                    <argument>HEAD~1</argument>
+                    <argument>:(glob)src/**/*.java</argument>
+                </arguments>
+            </configuration>
+        </execution>
+    </executions>
+</plugin>
 ```
 
-### 2b: Append Unstaged Changes (Windows)
-
-On Windows, `/dev/null` is not available. Use the following instead:
-```bash
-git diff HEAD~1 HEAD > show.patch
-
-git diff >> show.patch
-
-git ls-files -o --exclude-standard -x show.patch ^
-    | for /f "tokens=*" %f in ('more') do git diff --no-index NUL %f >> show.patch
-```
-
-Or use PowerShell on Windows:
-```powershell
-# Step 1: Base patch
-git diff HEAD~1 HEAD | Out-File -FilePath show.patch -Encoding utf8
-
-# Step 2: Unstaged tracked changes
-git diff | Add-Content -Path show.patch -Encoding utf8
-
-# Step 3: Untracked new files
-git ls-files -o --exclude-standard -x show.patch | ForEach-Object {
-    git diff --no-index $null $_ | Add-Content -Path show.patch -Encoding utf8
-}
-```
+The example compares the base revision directly with the working tree so
+line numbers match the files Checkstyle reads. It appends a new-file diff
+for each matching untracked file without changing the Git index or HEAD.
 
 ### Requirements
 
