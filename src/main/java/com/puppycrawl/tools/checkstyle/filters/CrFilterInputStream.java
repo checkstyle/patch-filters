@@ -61,4 +61,9 @@ public final class CrFilterInputStream extends InputStream {
         return value;
     }
 
+    @Override
+    public void close() throws IOException {
+        wrapper.close();
+    }
+
 }
