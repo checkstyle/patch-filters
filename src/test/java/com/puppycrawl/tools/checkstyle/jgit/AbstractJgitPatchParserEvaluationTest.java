@@ -38,4 +38,5 @@ public abstract class AbstractJgitPatchParserEvaluationTest {
         }
         return patch;
     }
+
 }

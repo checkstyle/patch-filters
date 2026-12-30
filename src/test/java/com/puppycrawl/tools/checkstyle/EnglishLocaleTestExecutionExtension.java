@@ -37,6 +37,13 @@ public class EnglishLocaleTestExecutionExtension implements BeforeAllCallback, A
     private static final String DISPLAY_LOCALE_KEY = "displayLocale";
     private static final String FORMAT_LOCALE_KEY = "formatLocale";
 
+    /**
+     * Constructs a new {@code EnglishLocaleTestExecutionExtension}.
+     */
+    public EnglishLocaleTestExecutionExtension() {
+        // default constructor
+    }
+
     @Override
     public void beforeAll(ExtensionContext context) {
         final ExtensionContext.Store store = context.getStore(NAMESPACE);
@@ -66,5 +73,6 @@ public class EnglishLocaleTestExecutionExtension implements BeforeAllCallback, A
             Locale.setDefault(Locale.Category.FORMAT, formatLocale);
         }
     }
+
 }
 

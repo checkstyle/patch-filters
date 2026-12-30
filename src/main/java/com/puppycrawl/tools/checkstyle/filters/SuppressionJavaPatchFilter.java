@@ -45,6 +45,7 @@ import com.puppycrawl.tools.checkstyle.utils.FilterUtil;
  */
 public final class SuppressionJavaPatchFilter extends AutomaticBean implements
         TreeWalkerFilter, ExternalResourceHolder {
+
     /**
      * To split never Suppressed Checks and Ids's string.
      */
@@ -103,6 +104,13 @@ public final class SuppressionJavaPatchFilter extends AutomaticBean implements
     private Set<TreeWalkerFilter> filters = new HashSet<>();
 
     /**
+     * Constructs a new {@code SuppressionJavaPatchFilter}.
+     */
+    public SuppressionJavaPatchFilter() {
+        // default constructor
+    }
+
+    /**
      * Setter to specify the location of the patch file.
      *
      * @param fileName name of the patch file.
@@ -115,8 +123,7 @@ public final class SuppressionJavaPatchFilter extends AutomaticBean implements
     /**
      * Setter to control if only consider added lines in file.
      *
-     * @param strategyName tells if only consider added lines is add, should be
-     *                 added or changed.
+     * @param strategyName tells if only consider added lines is add, should be added or changed.
      * @since 8.34
      */
     public void setStrategy(String strategyName) {
@@ -130,8 +137,7 @@ public final class SuppressionJavaPatchFilter extends AutomaticBean implements
      * @param checkNamesForContextStrategyByTokenOrParentSetValue
      *                                 string which is  user defined Checks
      *                                 that need modify violation nodes
-     *                                 to their parent abstract nodes
-     *                                 to get their child nodes,
+     *                                 to their parent abstract nodes to get their child nodes,
      *                                 split by comma
      *
      * @since 8.34
@@ -152,8 +158,7 @@ public final class SuppressionJavaPatchFilter extends AutomaticBean implements
      * @param checkNamesForContextStrategyByTokenOrAncestorSetValue
      *                                 string which is  user defined Checks
      *                                 that need modify violation nodes
-     *                                 to their ancestor abstract nodes
-     *                                 to get their child nodes,
+     *                                 to their ancestor abstract nodes to get their child nodes,
      *                                 split by comma
      * @since 8.34
      */
@@ -182,12 +187,10 @@ public final class SuppressionJavaPatchFilter extends AutomaticBean implements
     }
 
     /**
-     * Setter to set has user defined list of Checks to NEVER suppress if
-     * files are touched.
+     * Setter to set has user defined list of Checks to NEVER suppress if files are touched.
      *
-     * @param neverSuppressedChecksValue string has user defined Checks to never
-     *                              suppress if files are touched, split by
-     *                              comma
+     * @param neverSuppressedChecksValue string has user defined Checks to never suppress if files
+     *                              are touched, split by comma
      * @since 8.34
      */
     public void setNeverSuppressedChecks(String neverSuppressedChecksValue) {
@@ -278,4 +281,5 @@ public final class SuppressionJavaPatchFilter extends AutomaticBean implements
     public Set<String> getExternalResourceLocations() {
         return Collections.singleton(file);
     }
+
 }

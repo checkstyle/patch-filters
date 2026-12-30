@@ -36,6 +36,10 @@ public class GitDiffWithContextSizeDefaultTest extends AbstractJgitPatchParserEv
     private static final String CONTEXT_SIZE_DEFAULT_DIR =
         "src/test/resources/com/puppycrawl/tools/checkstyle/jgit/gitdiff/context-size-default/";
 
+    public GitDiffWithContextSizeDefaultTest() {
+        // default constructor
+    }
+
     @Test
     public void testMultiHunksOnSingleFile() throws Exception {
         final String patchName = "MultiHunksOnOneFile.patch";
@@ -249,4 +253,5 @@ public class GitDiffWithContextSizeDefaultTest extends AbstractJgitPatchParserEv
     protected String getPatchPath(String patchName) {
         return CONTEXT_SIZE_DEFAULT_DIR + patchName;
     }
+
 }

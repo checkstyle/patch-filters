@@ -30,8 +30,16 @@ import com.puppycrawl.tools.checkstyle.api.Filter;
  * A filter set applies filters to AuditEvents.
  */
 public final class PatchFilterSet implements Filter {
+
     /** Filter set. */
     private final Set<Filter> filters = new HashSet<>();
+
+    /**
+     * Constructs an empty {@code PatchFilterSet}.
+     */
+    public PatchFilterSet() {
+        // default constructor
+    }
 
     /**
      * Adds a Filter to the set.

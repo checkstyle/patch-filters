@@ -23,7 +23,7 @@ import java.io.File;
 
 /**
  * GeneratePatchFileWithGitCommandLauncher.
- * */
+ */
 public final class GeneratePatchFileWithGitCommandLauncher {
 
     /**
@@ -103,4 +103,5 @@ public final class GeneratePatchFileWithGitCommandLauncher {
         generatePatchFile.generatePatchWithGitCommand(
                 Integer.parseInt(args[COMMIT_COUNT_ARG_INDEX]), args[GIT_COMMAND_ARG_INDEX]);
     }
+
 }

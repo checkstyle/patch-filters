@@ -35,6 +35,10 @@ import com.puppycrawl.tools.checkstyle.filters.SuppressionPatchFilter;
 
 public class GitDiffOnOpenSourceTest extends AbstractModuleTestSupport {
 
+    public GitDiffOnOpenSourceTest() {
+        // default constructor
+    }
+
     @Override
     public String getPackageLocation() {
         return "com/puppycrawl/tools/checkstyle/filters/";
@@ -104,4 +108,5 @@ public class GitDiffOnOpenSourceTest extends AbstractModuleTestSupport {
         suppressionPatchFilter.finishLocalSetup();
         return suppressionPatchFilter;
     }
+
 }

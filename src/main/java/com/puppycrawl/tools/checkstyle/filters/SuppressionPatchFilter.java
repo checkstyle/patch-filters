@@ -45,6 +45,7 @@ import com.puppycrawl.tools.checkstyle.utils.FilterUtil;
  */
 public final class SuppressionPatchFilter extends AutomaticBean
         implements Filter, ExternalResourceHolder {
+
     /**
      * To split never Suppressed Checks and Ids's string.
      */
@@ -82,6 +83,13 @@ public final class SuppressionPatchFilter extends AutomaticBean
     private PatchFilterSet filters = new PatchFilterSet();
 
     /**
+     * Constructs a new {@code SuppressionPatchFilter}.
+     */
+    public SuppressionPatchFilter() {
+        // default constructor
+    }
+
+    /**
      * Setter to specify the location of the patch file.
      *
      * @param fileName name of the patch file.
@@ -94,8 +102,7 @@ public final class SuppressionPatchFilter extends AutomaticBean
     /**
      * Setter to control if only consider added lines in file.
      *
-     * @param strategyName tells if only consider added lines is add, should be
-     *                 added or changed.
+     * @param strategyName tells if only consider added lines is add, should be added or changed.
      * @since 8.34
      */
     public void setStrategy(String strategyName) {
@@ -103,12 +110,10 @@ public final class SuppressionPatchFilter extends AutomaticBean
     }
 
     /**
-     * Setter to set has user defined list of Checks to NEVER suppress if
-     * files are touched.
+     * Setter to set has user defined list of Checks to NEVER suppress if files are touched.
      *
-     * @param neverSuppressedChecksValue string has user defined Checks to never
-     *                              suppress if files are touched, split by
-     *                              comma
+     * @param neverSuppressedChecksValue string has user defined Checks to never suppress if files
+     *                              are touched, split by comma
      * @since 8.34
      */
     public void setNeverSuppressedChecks(String neverSuppressedChecksValue) {

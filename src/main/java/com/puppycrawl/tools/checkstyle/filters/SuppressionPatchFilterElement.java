@@ -73,8 +73,7 @@ public final class SuppressionPatchFilterElement implements Filter {
     private final Strategy strategy;
 
     /**
-     * Constructs a {@code SuppressPatchFilterElement} for a
-     * file name pattern.
+     * Constructs a {@code SuppressPatchFilterElement} for a file name pattern.
      *
      * @param fileName      names of filtered files
      * @param lineRangeList list of line range for line number filtering
@@ -345,4 +344,5 @@ public final class SuppressionPatchFilterElement implements Filter {
                 event.getViolation().getSourceName().split("\\.");
         return checkNames[checkNames.length - 1];
     }
+
 }

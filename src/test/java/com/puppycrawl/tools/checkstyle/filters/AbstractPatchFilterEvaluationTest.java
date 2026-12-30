@@ -91,7 +91,8 @@ abstract class AbstractPatchFilterEvaluationTest extends AbstractModuleTestSuppo
     }
 
     private void assertResults(String configPath, String path, int errorCounter,
-                               ByteArrayOutputStream stream) throws IOException {
+                               ByteArrayOutputStream stream)
+            throws IOException {
         try (ByteArrayInputStream inputStream = new ByteArrayInputStream(stream.toByteArray());
              LineNumberReader lnr = new LineNumberReader(
                      new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
@@ -109,4 +110,5 @@ abstract class AbstractPatchFilterEvaluationTest extends AbstractModuleTestSuppo
             assertEquals(expected.size(), errorCounter, "unexpected output: " + lnr.readLine());
         }
     }
+
 }

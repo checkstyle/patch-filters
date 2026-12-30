@@ -47,6 +47,7 @@ import org.eclipse.jgit.treewalk.CanonicalTreeParser;
  * To generate patch file through jgit.
  */
 public class GeneratePatchFile {
+
     /**
      * HEAD.
      */
@@ -121,8 +122,7 @@ public class GeneratePatchFile {
     /**
      * Init GeneratePatchFile.
      *
-     * @param repoPathValue           RepoPath of repository that will be checked
-     *                                by checkstyle.
+     * @param repoPathValue           RepoPath of repository that will be checked by checkstyle.
      * @param testerPathValue         Path of checkstyle-tester.
      * @param checkstyleRepoPathValue Path of checkstyle.
      * @param checkstyleBranchValue   Patch-branch of checkstyle.
@@ -286,8 +286,8 @@ public class GeneratePatchFile {
                     getSimpleRepoName(),
                     commitOld.getName().substring(0, commitNameLength),
                     commitNew.getName().substring(0, commitNameLength));
-            if (!(patchFile.renameTo(new File(destDirFile.getAbsolutePath(),
-                    patchFileName)))) {
+            if (!patchFile.renameTo(new File(destDirFile.getAbsolutePath(),
+                    patchFileName))) {
                 throw new IOException(MOVE_PATCH_FILE_ERROR_MESSAGE);
             }
         }
@@ -299,8 +299,8 @@ public class GeneratePatchFile {
      * @param headNum the HEAD number
      * @param patchFormat the patch format (show, diff, or format)
      * @throws Exception if patch generation fails
-     * @throws IllegalArgumentException if patchFormat is invalid
      * @throws IOException if patch file cannot be moved
+     * @throws IllegalArgumentException if patchFormat is invalid
      */
     private void generateDiffPatchWithGitCommand(int headNum, String patchFormat)
             throws Exception {
@@ -326,7 +326,7 @@ public class GeneratePatchFile {
         if (succ) {
             final File patchFile = new File(diffReportDirName, PATCH_TXT);
             if (fileList != null && fileList[0] != null) {
-                if (!(fileList[0].renameTo(patchFile))) {
+                if (!fileList[0].renameTo(patchFile)) {
                     throw new IOException(MOVE_PATCH_FILE_ERROR_MESSAGE);
                 }
             }
@@ -338,8 +338,8 @@ public class GeneratePatchFile {
                     getSimpleRepoName(),
                     HEAD + headNum, format.format(new Date()));
             System.out.println(destDirFile.getAbsolutePath());
-            if (!(patchFile.renameTo(new File(destDirFile.getAbsolutePath(),
-                    patchFileName)))) {
+            if (!patchFile.renameTo(new File(destDirFile.getAbsolutePath(),
+                    patchFileName))) {
                 throw new IOException(MOVE_PATCH_FILE_ERROR_MESSAGE);
             }
         }
@@ -418,9 +418,9 @@ public class GeneratePatchFile {
      * Generates Checkstyle reports by running diff.groovy.
      *
      * @return the reports directory
-     * @throws InterruptedException if process is interrupted
      * @throws IOException if report directory is invalid
      * @throws IllegalStateException if diff.groovy execution fails
+     * @throws InterruptedException if process is interrupted
      */
     private File generate()
             throws InterruptedException, IOException {
@@ -511,4 +511,5 @@ public class GeneratePatchFile {
             exception.printStackTrace();
         }
     }
+
 }

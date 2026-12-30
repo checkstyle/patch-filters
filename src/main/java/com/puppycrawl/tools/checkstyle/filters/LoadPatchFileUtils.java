@@ -32,6 +32,7 @@ import org.eclipse.jgit.patch.HunkHeader;
  * A utils class to help load patch file.
  */
 public class LoadPatchFileUtils {
+
     /**
      * FileHeader to load.
      */
@@ -129,4 +130,5 @@ public class LoadPatchFileUtils {
         }
         return lineRange;
     }
+
 }

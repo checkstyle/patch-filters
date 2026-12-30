@@ -23,6 +23,7 @@ package com.puppycrawl.tools.checkstyle.filters;
  * This is a strategy enum.
  */
 public enum Strategy {
+
     /**
      * Suppresses all violations except those on newly added lines
      * (INSERT edits only) in the patch file.
@@ -47,4 +48,5 @@ public enum Strategy {
      * Corresponds to XML configuration value {@code context}.
      */
     CONTEXT
+
 }

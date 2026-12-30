@@ -1,1 +1,1 @@
-Test.java:4:5: Missing a Javadoc comment.
+Test.java:4:5: Missing a Javadoc comment for 'test'.

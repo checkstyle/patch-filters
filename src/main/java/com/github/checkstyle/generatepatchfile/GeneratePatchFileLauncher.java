@@ -108,4 +108,5 @@ public final class GeneratePatchFileLauncher {
             generatePatchFile.generatePatch(commitSet);
         }
     }
+
 }

@@ -27,6 +27,10 @@ import com.puppycrawl.tools.checkstyle.api.CheckstyleException;
 
 public class SuppressionJavaPatchFilterTest extends AbstractPatchFilterEvaluationTest {
 
+    public SuppressionJavaPatchFilterTest() {
+        // default constructor
+    }
+
     @Override
     protected String getPatchFileLocation() {
         return "src/test/resources/com/puppycrawl/tools"
@@ -57,10 +61,11 @@ public class SuppressionJavaPatchFilterTest extends AbstractPatchFilterEvaluatio
             testByConfig("Optional/false/defaultContextConfig.xml");
         }
         catch (CheckstyleException exception) {
+            assertEquals("cannot initialize module TreeWalker", exception.getMessage());
             assertEquals(
-                    "cannot initialize module TreeWalker - cannot initialize module "
+                    "cannot initialize module "
                             + "com.puppycrawl.tools.checkstyle.filters.SuppressionJavaPatchFilter",
-                    exception.getMessage()
+                    exception.getCause().getMessage()
             );
         }
     }

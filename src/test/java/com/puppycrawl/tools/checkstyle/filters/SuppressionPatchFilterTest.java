@@ -23,6 +23,10 @@ import org.junit.jupiter.api.Test;
 
 public class SuppressionPatchFilterTest extends AbstractPatchFilterEvaluationTest {
 
+    public SuppressionPatchFilterTest() {
+        // default constructor
+    }
+
     @Override
     protected String getPatchFileLocation() {
         return "src/test/resources/com/puppycrawl/tools"
@@ -231,4 +235,5 @@ public class SuppressionPatchFilterTest extends AbstractPatchFilterEvaluationTes
         testByConfig("Translation/caseThree/newline/defaultContextConfig.xml");
         testByConfig("Translation/caseThree/patchedline/defaultContextConfig.xml");
     }
+
 }

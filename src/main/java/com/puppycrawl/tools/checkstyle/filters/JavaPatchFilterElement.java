@@ -36,6 +36,7 @@ import com.puppycrawl.tools.checkstyle.api.TokenTypes;
  * This filter element is immutable and processes.
  */
 public final class JavaPatchFilterElement implements TreeWalkerFilter {
+
     /**
      * The key of minimum line in child ast lines.
      */
@@ -122,26 +123,21 @@ public final class JavaPatchFilterElement implements TreeWalkerFilter {
     private final Strategy strategy;
 
     /**
-     * Constructs a {@code SuppressPatchFilterElement} for a
-     * file name pattern.
+     * Constructs a {@code SuppressPatchFilterElement} for a file name pattern.
      *
      * @param fileNameValue                 names of filtered files
-     * @param lineRangeListValue            list of line range for line number
-     *                                      filtering
+     * @param lineRangeListValue            list of line range for line number filtering
      * @param strategyValue                 strategy that used
      * @param checkNamesForContextStrategyByTokenOrParentSetValue
      *                                      user defined Checks that need modify
      *                                      violation nodes to their parent
-     *                                      abstract nodes to get their child
-     *                                      nodes
+     *                                      abstract nodes to get their child nodes
      * @param checkNamesForContextStrategyByTokenOrAncestorSetValue
      *                                      user defined Checks that need modify
      *                                      violation nodes to their ancestor
-     *                                      abstract nodes to get their child
-     *                                      nodes
+     *                                      abstract nodes to get their child nodes
      * @param supportContextStrategyChecksValue
-     *                                      user defined Checks that support
-     *                                      context strategy
+     *                                      user defined Checks that support context strategy
      * @param neverSuppressedChecksValue    set has user defined Checks to never
      *                                      suppress if files are touched
      */
@@ -347,12 +343,9 @@ public final class JavaPatchFilterElement implements TreeWalkerFilter {
      * Check whether at least one line from lineRangeList is between
      * event ast node's child nodes' min and max line number.
      *
-     * @param childAstStartLine event ast node's child nodes' min line
-     *                          number
-     * @param childAstEndLine   event ast node's child nodes' max line
-     *                          number
-     * @return true if one line is between childAstStartLine and
-     *         childAstEndLine line number.
+     * @param childAstStartLine event ast node's child nodes' min line number
+     * @param childAstEndLine   event ast node's child nodes' max line number
+     * @return true if one line is between childAstStartLine and childAstEndLine line number.
      */
     private boolean lineMatching(int childAstStartLine, int childAstEndLine) {
         boolean result = false;
@@ -497,8 +490,7 @@ public final class JavaPatchFilterElement implements TreeWalkerFilter {
      * Find min and max line numbers from AST node and its children.
      *
      * @param ast DetailAST event's corresponding ast node
-     * @return Map contains ast node's all child nodes' max and min line
-     *         number
+     * @return Map contains ast node's all child nodes' max and min line number
      */
     private static Map<String, Integer> getChildAstLineNo(DetailAST ast) {
         final Map<String, Integer> childAstLineNoMap = new HashMap<>();
@@ -526,8 +518,7 @@ public final class JavaPatchFilterElement implements TreeWalkerFilter {
      * Update childAstLineNoMap if line number of ast is smaller
      * or larger than current min and max value.
      *
-     * @param childAstLineNoMap Map contains ast node's all child nodes' max
-     *                          and min line number
+     * @param childAstLineNoMap Map contains ast node's all child nodes' max and min line number
      * @param ast DetailAST event's ast node's child node
      */
     private static void setChildAstLineNo(
@@ -556,4 +547,5 @@ public final class JavaPatchFilterElement implements TreeWalkerFilter {
                 && ast.getLineNo() == event.getLine()
                 && ast.getColumnNo() == event.getColumnCharIndex();
     }
+
 }
