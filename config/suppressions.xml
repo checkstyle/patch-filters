@@ -5,14 +5,9 @@
     "https://checkstyle.org/dtds/suppressions_1_1.dtd">
 
 <suppressions>
-    <!-- END of legacy code -->
     <suppress checks="ClassDataAbstractionCoupling"
-              files="(CheckerTest|AbstractModuleTestSupport|AbstractItModuleTestSupport|
-                     |CheckstyleAntTaskTest|
-                     |TranslationCheckTest|LocalizedMessageTest|AbstractFileSetCheckTest|
-                     |AbstractCheckTest|AutomaticBeanTest|GeneratePatchFile|
-                     |AbstractPatchFilterEvaluationTest)\.java"/>
+              files="GeneratePatchFile\.java"/>
     <suppress checks="UncommentedMain"
-            files="GeneratePatchFileLauncher|GeneratePatchFileWithGitCommandLauncher\.java"/>
+              files="(GeneratePatchFileLauncher|GeneratePatchFileWithGitCommandLauncher)\.java"/>
 
 </suppressions>
